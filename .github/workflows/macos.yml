@@ -1,0 +1,41 @@
+name: macOS build and tests
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: xcodebuild -version && swift --version
+      - name: Test discovery, search, layout, migrations and removal rules
+        run: swift test
+      - name: Compile graphical checks
+        run: Scripts/validate-ui.sh --prepare
+      - name: Build and verify Apple Silicon release
+        env:
+          PRISM_RELEASE_REPOSITORY: ${{ github.repository }}
+        run: Scripts/build-release.sh
+      - name: Package source and verify checksums
+        run: Scripts/archive-source.sh
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        with:
+          name: Prismos-macOS-arm64
+          if-no-files-found: error
+          path: |
+            dist/Prismos.zip
+            dist/Prismos.dmg
+            dist/Prismos-source.zip
+            dist/PrismOS-Icon.png
+            dist/PrismOS-Screenshots.zip
+            dist/SHA256SUMS

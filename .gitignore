@@ -1,0 +1,15 @@
+.DS_Store
+.build/
+.swiftpm/xcode/package.xcworkspace/
+DerivedData/
+build/
+dist/
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+*.xcarchive
+*.dSYM
+*.dSYM.zip
+
+.codex/
